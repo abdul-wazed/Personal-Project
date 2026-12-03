@@ -1,0 +1,447 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Uusimaa Sporting Club</title>
+<script src="config.js"></script>
+<style>
+@import url('https://fonts.googleapis.com/css2?family=Syne:wght@400;600;700;800&family=Outfit:wght@300;400;500;600&family=JetBrains+Mono:wght@400;500&display=swap');
+:root {
+  --bg:#07090f;--s1:#0e1118;--s2:#161b27;--s3:#1e2535;--border:#252d3f;
+  --gold:#e8b04b;--gold2:#f5d08a;--teal:#2dd4bf;--red:#f87171;
+  --green:#4ade80;--blue:#60a5fa;--purple:#a78bfa;
+  --text:#eef0f6;--muted:#5a6480;--muted2:#8892aa;
+  --ff-h:'Syne',sans-serif;--ff-b:'Outfit',sans-serif;--ff-m:'JetBrains Mono',monospace;
+  --r:10px;--shadow:0 4px 24px rgba(0,0,0,.4);
+}
+*{box-sizing:border-box;margin:0;padding:0}html,body{height:100%}
+body{font-family:var(--ff-b);background:var(--bg);color:var(--text);font-size:14px;line-height:1.5;overflow-x:hidden}
+#loading-screen{position:fixed;inset:0;z-index:9999;background:var(--bg);display:flex;flex-direction:column;align-items:center;justify-content:center;gap:16px}
+.loader-logo{font-family:var(--ff-h);font-size:42px;font-weight:800;color:var(--gold);letter-spacing:3px}
+.loader-ring{width:40px;height:40px;border-radius:50%;border:3px solid var(--border);border-top-color:var(--gold);animation:spin .8s linear infinite}
+@keyframes spin{to{transform:rotate(360deg)}}
+#auth-screen{display:none;position:fixed;inset:0;background:radial-gradient(ellipse at 20% 10%,#111827 0%,var(--bg) 70%);align-items:center;justify-content:center}
+.auth-card{width:420px;max-width:95vw;background:var(--s1);border:1px solid var(--border);border-radius:20px;padding:40px 36px;position:relative;overflow:hidden;box-shadow:var(--shadow)}
+.auth-card::after{content:'';position:absolute;inset:0;border-radius:20px;background:linear-gradient(135deg,rgba(232,176,75,.06) 0%,transparent 60%);pointer-events:none}
+.auth-brand{font-family:var(--ff-h);font-size:32px;font-weight:800;color:var(--gold);letter-spacing:2px}
+.auth-tagline{color:var(--muted2);font-size:13px;margin-bottom:28px}
+.auth-switcher{display:flex;background:var(--s2);border-radius:10px;padding:3px;margin-bottom:24px}
+.auth-sw-btn{flex:1;padding:8px;border:none;background:none;color:var(--muted2);font-family:var(--ff-b);font-size:13px;font-weight:500;border-radius:8px;cursor:pointer;transition:all .2s}
+.auth-sw-btn.on{background:var(--s3);color:var(--text);box-shadow:0 1px 6px rgba(0,0,0,.4)}
+.fg{margin-bottom:14px}.fg label{display:block;font-size:11px;color:var(--muted2);text-transform:uppercase;letter-spacing:.6px;margin-bottom:5px}
+.fg input,.fg select,.fg textarea{width:100%;padding:10px 14px;background:var(--s2);border:1px solid var(--border);border-radius:var(--r);color:var(--text);font-family:var(--ff-b);font-size:14px;outline:none;transition:border-color .2s}
+.fg input:focus,.fg select:focus,.fg textarea:focus{border-color:var(--teal)}.fg select option{background:var(--s2)}
+.btn{display:inline-flex;align-items:center;justify-content:center;gap:6px;padding:10px 20px;border:none;border-radius:var(--r);font-family:var(--ff-b);font-size:13px;font-weight:600;cursor:pointer;transition:all .18s;white-space:nowrap}
+.btn-gold{background:var(--gold);color:#000}.btn-gold:hover{background:var(--gold2);transform:translateY(-1px)}
+.btn-teal{background:rgba(45,212,191,.15);color:var(--teal);border:1px solid rgba(45,212,191,.3)}.btn-teal:hover{background:rgba(45,212,191,.25)}
+.btn-red{background:rgba(248,113,113,.15);color:var(--red);border:1px solid rgba(248,113,113,.3)}.btn-red:hover{background:rgba(248,113,113,.25)}
+.btn-ghost{background:var(--s2);color:var(--muted2);border:1px solid var(--border)}.btn-ghost:hover{color:var(--text);border-color:var(--gold)}
+.btn-sm{padding:6px 12px;font-size:12px}.btn-xs{padding:4px 10px;font-size:11px}.btn-full{width:100%}
+.btn:disabled{opacity:.5;cursor:not-allowed;transform:none!important}
+#app{display:none;height:100vh;overflow:hidden}.layout{display:flex;height:100%}
+.sidebar{width:230px;flex-shrink:0;height:100%;background:var(--s1);border-right:1px solid var(--border);display:flex;flex-direction:column;overflow-y:auto}
+.sb-brand{padding:22px 18px 18px;border-bottom:1px solid var(--border)}
+.sb-logo{font-family:var(--ff-h);font-size:22px;font-weight:800;color:var(--gold)}
+.sb-sub{font-size:11px;color:var(--muted);margin-top:1px}
+.sb-nav{padding:10px 8px;flex:1}
+.sb-section{font-size:10px;color:var(--muted);text-transform:uppercase;letter-spacing:1px;padding:10px 10px 4px}
+.ni{display:flex;align-items:center;gap:10px;padding:9px 12px;border-radius:8px;cursor:pointer;color:var(--muted2);font-size:13px;font-weight:500;transition:all .15s;margin-bottom:1px;user-select:none}
+.ni:hover{background:var(--s2);color:var(--text)}.ni.on{background:rgba(232,176,75,.1);color:var(--gold)}
+.ni .ico{flex-shrink:0;width:16px;height:16px}
+.sb-foot{padding:14px 18px;border-top:1px solid var(--border)}
+.sb-user-name{font-weight:600;font-size:13px}
+.sb-user-role{display:inline-block;margin:4px 0 10px;font-size:10px;padding:2px 10px;border-radius:99px;font-weight:600}
+.role-admin{background:rgba(232,176,75,.15);color:var(--gold)}.role-member{background:rgba(96,165,250,.12);color:var(--blue)}
+.main{flex:1;height:100%;overflow-y:auto}
+.page{display:none;padding:30px 36px;animation:fadeUp .25s ease}.page.on{display:block}
+@keyframes fadeUp{from{opacity:0;transform:translateY(8px)}to{opacity:1;transform:none}}
+.ph{margin-bottom:26px}.ph-row{display:flex;justify-content:space-between;align-items:flex-start}
+.pt{font-family:var(--ff-h);font-size:30px;font-weight:800;letter-spacing:.5px}.ps{color:var(--muted2);font-size:13px;margin-top:3px}
+.card{background:var(--s1);border:1px solid var(--border);border-radius:14px;padding:20px}
+.card-t{font-size:11px;font-weight:600;color:var(--muted);text-transform:uppercase;letter-spacing:.6px;margin-bottom:14px}
+.stats{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:14px;margin-bottom:24px}
+.sc{background:var(--s1);border:1px solid var(--border);border-radius:14px;padding:18px 20px}
+.sc-l{font-size:11px;color:var(--muted2);text-transform:uppercase;letter-spacing:.5px}
+.sc-v{font-family:var(--ff-h);font-size:38px;font-weight:800;line-height:1;margin:6px 0 2px;color:var(--gold)}
+.g2{display:grid;grid-template-columns:1fr 1fr;gap:20px}.g3{display:grid;grid-template-columns:repeat(3,1fr);gap:16px}
+.tw{overflow-x:auto;border:1px solid var(--border);border-radius:14px}
+table{width:100%;border-collapse:collapse}
+thead th{background:var(--s2);padding:11px 16px;text-align:left;font-size:11px;color:var(--muted2);text-transform:uppercase;letter-spacing:.5px;border-bottom:1px solid var(--border);font-weight:600}
+tbody tr{border-bottom:1px solid var(--border);transition:background .12s}tbody tr:last-child{border-bottom:none}tbody tr:hover{background:rgba(255,255,255,.02)}
+tbody td{padding:12px 16px;font-size:13px;vertical-align:middle}
+.b{display:inline-block;padding:3px 10px;border-radius:99px;font-size:11px;font-weight:600}
+.b-green{background:rgba(74,222,128,.12);color:var(--green)}.b-red{background:rgba(248,113,113,.12);color:var(--red)}
+.b-gold{background:rgba(232,176,75,.12);color:var(--gold)}.b-blue{background:rgba(96,165,250,.12);color:var(--blue)}
+.b-teal{background:rgba(45,212,191,.12);color:var(--teal)}.b-purple{background:rgba(167,139,250,.12);color:var(--purple)}
+.b-gray{background:rgba(90,100,128,.15);color:var(--muted2)}
+.ov{display:none;position:fixed;inset:0;background:rgba(0,0,0,.75);backdrop-filter:blur(6px);z-index:1000;align-items:center;justify-content:center}
+.ov.on{display:flex}
+.modal{background:var(--s1);border:1px solid var(--border);border-radius:18px;padding:30px;width:500px;max-width:96vw;max-height:88vh;overflow-y:auto;position:relative;box-shadow:var(--shadow)}
+.modal-t{font-family:var(--ff-h);font-size:22px;font-weight:700;margin-bottom:20px}
+.mc{position:absolute;top:14px;right:14px;width:28px;height:28px;border-radius:50%;background:var(--s2);border:none;color:var(--muted2);font-size:14px;cursor:pointer;display:flex;align-items:center;justify-content:center}
+.mc:hover{color:var(--text)}
+.ann{background:var(--s1);border:1px solid var(--border);border-left:3px solid var(--gold);border-radius:12px;padding:16px 18px;margin-bottom:10px}
+.ann-t{font-weight:600;font-size:14px}.ann-b{color:var(--muted2);font-size:13px;margin-top:4px;line-height:1.65}
+.ann-d{font-size:11px;color:var(--muted);margin-top:8px;font-family:var(--ff-m)}
+.tc{background:var(--s1);border:1px solid var(--border);border-radius:14px;overflow:hidden;cursor:pointer;transition:border-color .2s,transform .2s,box-shadow .2s}
+.tc:hover{border-color:var(--gold);transform:translateY(-3px);box-shadow:0 8px 32px rgba(232,176,75,.12)}
+.tc-h{background:var(--s2);padding:16px 18px;border-bottom:1px solid var(--border)}
+.tc-name{font-family:var(--ff-h);font-size:18px;font-weight:700;margin-top:6px}
+.tc-b{padding:14px 18px}.tc-meta{display:flex;gap:14px;flex-wrap:wrap;margin-top:8px}.tc-mi{font-size:11px;color:var(--muted2)}
+.fx{display:flex;align-items:center;gap:12px;background:var(--s2);border:1px solid var(--border);border-radius:10px;padding:12px 16px;margin-bottom:8px}
+.fx-team{flex:1;font-weight:600;font-size:13px}.fx-team.r{text-align:right}
+.fx-score{font-family:var(--ff-h);font-size:22px;font-weight:700;min-width:70px;text-align:center;color:var(--gold)}
+.fx-vs{color:var(--muted);font-size:11px;min-width:30px;text-align:center}
+.tabs{display:flex;gap:3px;margin-bottom:20px;background:var(--s2);padding:3px;border-radius:11px;width:fit-content;flex-wrap:wrap}
+.tab{padding:7px 16px;border-radius:9px;cursor:pointer;font-size:13px;font-weight:500;color:var(--muted2);transition:all .15s}
+.tab.on{background:var(--s1);color:var(--text);box-shadow:0 1px 6px rgba(0,0,0,.35)}
+.due-banner{background:rgba(248,113,113,.07);border:1px solid rgba(248,113,113,.25);border-radius:10px;padding:12px 16px;font-size:13px;color:#fca5a5;margin-bottom:16px}
+#toast{position:fixed;bottom:22px;right:22px;background:var(--s2);border:1px solid var(--border);border-radius:10px;padding:11px 18px;font-size:13px;z-index:9999;pointer-events:none;transform:translateY(20px);opacity:0;transition:all .25s}
+#toast.show{transform:none;opacity:1}#toast.ok{border-color:var(--green);color:var(--green)}#toast.err{border-color:var(--red);color:var(--red)}
+.mb16{margin-bottom:16px}.mb20{margin-bottom:20px}.mb24{margin-bottom:24px}
+.row{display:flex;gap:10px;align-items:center}.row-sb{display:flex;justify-content:space-between;align-items:center}
+.empty{text-align:center;padding:48px;color:var(--muted);font-size:13px}
+.divider{border:none;border-top:1px solid var(--border);margin:14px 0}
+.text-muted{color:var(--muted2)}.text-sm{font-size:12px}
+.receipt-img{max-width:100%;max-height:240px;border-radius:10px;border:1px solid var(--border);margin-top:10px;display:block}
+input[type="file"]{font-size:13px}
+.acc-summary{display:grid;grid-template-columns:repeat(3,1fr);gap:14px;margin-bottom:20px}
+.acc-card{border-radius:12px;padding:16px 18px;border:1px solid var(--border)}
+.acc-card.income{background:rgba(74,222,128,.06);border-color:rgba(74,222,128,.2)}
+.acc-card.expense{background:rgba(248,113,113,.06);border-color:rgba(248,113,113,.2)}
+.acc-card.net-pos{background:rgba(232,176,75,.08);border-color:rgba(232,176,75,.25)}
+.acc-card.net-neg{background:rgba(248,113,113,.08);border-color:rgba(248,113,113,.3)}
+.acc-label{font-size:11px;text-transform:uppercase;letter-spacing:.5px;color:var(--muted2)}
+.acc-value{font-family:var(--ff-h);font-size:28px;font-weight:800;margin-top:4px}
+.acc-card.income .acc-value{color:var(--green)}.acc-card.expense .acc-value{color:var(--red)}
+.acc-card.net-pos .acc-value{color:var(--gold)}.acc-card.net-neg .acc-value{color:var(--red)}
+.ledger-row{display:flex;align-items:center;gap:12px;padding:10px 14px;border-bottom:1px solid var(--border);font-size:13px}
+.ledger-row:last-child{border-bottom:none}
+.ledger-row .lr-type{width:8px;height:8px;border-radius:50%;flex-shrink:0}
+.ledger-row .lr-desc{flex:1}.ledger-row .lr-cat{font-size:11px;color:var(--muted2);min-width:90px}
+.ledger-row .lr-date{font-size:11px;color:var(--muted);font-family:var(--ff-m);min-width:80px;text-align:right}
+.ledger-row .lr-amt{font-weight:600;min-width:80px;text-align:right;font-family:var(--ff-m)}
+.lr-income .lr-type{background:var(--green)}.lr-income .lr-amt{color:var(--green)}
+.lr-expense .lr-type{background:var(--red)}.lr-expense .lr-amt{color:var(--red)}
+#config-banner{position:fixed;top:0;left:0;right:0;z-index:9998;background:rgba(248,113,113,.12);border-bottom:1px solid rgba(248,113,113,.3);color:#fca5a5;font-size:13px;padding:10px 20px;text-align:center;display:none}
+</style>
+</head>
+<body>
+
+<div id="config-banner">
+  ⚠️ Firebase not configured. Open <strong>config.js</strong> and replace the placeholder values.
+  <a href="https://console.firebase.google.com" target="_blank" style="color:var(--gold);margin-left:8px">Open Firebase Console →</a>
+</div>
+
+<div id="loading-screen">
+  <div class="loader-logo">⚡ UUSIMAA<span style="color:#fff"> SC</span></div>
+  <div class="loader-ring"></div>
+  <div style="color:var(--muted2);font-size:12px">Connecting…</div>
+</div>
+
+<!-- AUTH -->
+<div id="auth-screen">
+  <div class="auth-card">
+    <div class="auth-brand">⚡ UUSIMAA SC</div>
+    <div class="auth-tagline">Uusimaa Sporting Club · Powered by Firebase</div>
+    <div class="auth-switcher">
+      <button class="auth-sw-btn on" id="sw-login" onclick="swAuth('login')">Sign In</button>
+      <button class="auth-sw-btn"    id="sw-reg"   onclick="swAuth('reg')">Register</button>
+    </div>
+    <div id="f-login">
+      <div class="fg"><label>Email</label><input type="email" id="l-email" placeholder="you@email.com"></div>
+      <div class="fg"><label>4-Digit PIN</label><input type="password" id="l-pin" maxlength="4" placeholder="••••" inputmode="numeric"></div>
+      <div id="l-err" style="color:var(--red);font-size:12px;margin-bottom:10px;display:none"></div>
+      <button class="btn btn-gold btn-full" id="l-btn" onclick="doLogin()">Sign In</button>
+    </div>
+    <div id="f-reg" style="display:none">
+      <div class="fg"><label>Full Name</label><input type="text" id="r-name" placeholder="Your name"></div>
+      <div class="fg"><label>Email</label><input type="email" id="r-email" placeholder="you@email.com"></div>
+      <div class="fg"><label>4-Digit PIN</label><input type="password" id="r-pin" maxlength="4" placeholder="Choose a PIN" inputmode="numeric"></div>
+      <div id="r-err" style="color:var(--red);font-size:12px;margin-bottom:10px;display:none"></div>
+      <button class="btn btn-gold btn-full" id="r-btn" onclick="doRegister()">Create Account</button>
+    </div>
+  </div>
+</div>
+
+<!-- APP -->
+<div id="app">
+<div class="layout">
+  <div class="sidebar">
+    <div class="sb-brand"><div class="sb-logo">⚡ UUSIMAA SC</div><div class="sb-sub">Uusimaa, Finland</div></div>
+    <nav class="sb-nav">
+      <div class="sb-section">Main</div>
+      <div class="ni on" onclick="nav('dashboard')"><svg class="ico" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><rect x="3" y="3" width="7" height="7" rx="1"/><rect x="14" y="3" width="7" height="7" rx="1"/><rect x="3" y="14" width="7" height="7" rx="1"/><rect x="14" y="14" width="7" height="7" rx="1"/></svg>Dashboard</div>
+      <div class="sb-section">Tournaments</div>
+      <div class="ni" onclick="nav('tournaments')"><svg class="ico" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path d="M6 9H4.5a2.5 2.5 0 0 1 0-5H6"/><path d="M18 9h1.5a2.5 2.5 0 0 0 0-5H18"/><path d="M4 22h16"/><path d="M10 14.66V17c0 .55-.47.98-.97 1.21C7.85 18.75 7 20.24 7 22"/><path d="M14 14.66V17c0 .55.47.98.97 1.21C16.15 18.75 17 20.24 17 22"/><path d="M18 2H6v7a6 6 0 0 0 12 0V2z"/></svg>Tournaments</div>
+      <div class="sb-section">Members</div>
+      <div class="ni" onclick="nav('attendance')"><svg class="ico" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path d="M9 11l3 3L22 4"/><path d="M21 12v7a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h11"/></svg>Attendance</div>
+      <div class="ni" onclick="nav('payments')"><svg class="ico" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><rect x="2" y="5" width="20" height="14" rx="2"/><path d="M2 10h20"/></svg>Payments</div>
+      <div class="ni adm-only" onclick="nav('members')" style="display:none"><svg class="ico" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M23 21v-2a4 4 0 0 0-3-3.87"/><path d="M16 3.13a4 4 0 0 1 0 7.75"/></svg>Members</div>
+      <div class="sb-section">General</div>
+      <div class="ni adm-only" onclick="nav('accounting')" style="display:none"><svg class="ico" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><line x1="12" y1="1" x2="12" y2="23"/><path d="M17 5H9.5a3.5 3.5 0 0 0 0 7h5a3.5 3.5 0 0 1 0 7H6"/></svg>Accounting</div>
+      <div class="ni" onclick="nav('announcements')"><svg class="ico" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path d="M18 8A6 6 0 0 0 6 8c0 7-3 9-3 9h18s-3-2-3-9"/><path d="M13.73 21a2 2 0 0 1-3.46 0"/></svg>Announcements</div>
+      <div class="ni" onclick="nav('profile')"><svg class="ico" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><circle cx="12" cy="8" r="4"/><path d="M6 20v-2a4 4 0 0 1 4-4h4a4 4 0 0 1 4 4v2"/></svg>My Profile</div>
+    </nav>
+    <div class="sb-foot">
+      <div class="sb-user-name" id="sb-name">—</div>
+      <div id="sb-role"></div><br>
+      <button class="btn btn-ghost btn-sm" style="width:100%" onclick="doLogout()">Sign Out</button>
+    </div>
+  </div>
+
+  <div class="main">
+    <!-- DASHBOARD -->
+    <div class="page on" id="pg-dashboard">
+      <div class="ph"><div class="ph-row">
+        <div><div class="pt">Dashboard</div><div class="ps" id="d-greet">—</div></div>
+        <button class="btn btn-gold adm-only" style="display:none" onclick="openM('m-ann')">+ Announcement</button>
+      </div></div>
+      <div class="stats" id="d-stats"></div>
+      <div class="g2">
+        <div><div class="card-t">📢 Announcements</div><div id="d-anns"></div></div>
+        <div><div class="card-t">🏆 Active Tournaments</div><div id="d-tours"></div></div>
+      </div>
+    </div>
+
+    <!-- TOURNAMENTS -->
+    <div class="page" id="pg-tournaments">
+      <div class="ph"><div class="ph-row">
+        <div><div class="pt">Tournaments</div><div class="ps">All club tournaments</div></div>
+        <button class="btn btn-gold adm-only" style="display:none" onclick="openNewTournament()">+ New Tournament</button>
+      </div></div>
+      <div id="tour-list" class="g3"></div>
+    </div>
+
+    <!-- TOURNAMENT DETAIL -->
+    <div class="page" id="pg-tour-detail">
+      <div class="ph">
+        <button class="btn btn-ghost btn-sm mb16" onclick="nav('tournaments')">← Back</button>
+        <div class="ph-row">
+          <div><div class="pt" id="td-name">—</div><div class="ps" id="td-meta">—</div></div>
+          <div class="row" id="td-action-btns"></div>
+        </div>
+      </div>
+      <div id="td-tab-banner"></div>
+      <div class="tabs" id="td-tabs"></div>
+      <div id="td-tab-content"></div>
+    </div>
+
+    <!-- ATTENDANCE -->
+    <div class="page" id="pg-attendance">
+      <div class="ph"><div class="ph-row">
+        <div><div class="pt">Attendance</div><div class="ps">Regular session tracking</div></div>
+        <button class="btn btn-gold btn-sm adm-only" style="display:none" onclick="openRegularSession()">+ New Session</button>
+      </div></div>
+      <div class="tabs" id="att-tabs"></div>
+      <div id="att-content"></div>
+    </div>
+
+    <!-- PAYMENTS -->
+    <div class="page" id="pg-payments">
+      <div class="ph"><div class="pt">Payments</div><div class="ps">Monthly subscription management</div></div>
+      <div id="pay-content"></div>
+    </div>
+
+    <!-- MEMBERS -->
+    <div class="page" id="pg-members">
+      <div class="ph"><div class="pt">Members</div><div class="ps">All registered members</div></div>
+      <div class="tw"><table>
+        <thead><tr><th>Name</th><th>Email</th><th>Role</th><th>Joined</th><th>This Month</th><th>Actions</th></tr></thead>
+        <tbody id="mem-tbody"></tbody>
+      </table></div>
+    </div>
+
+    <!-- ACCOUNTING -->
+    <div class="page" id="pg-accounting">
+      <div class="ph"><div class="pt">Accounting</div><div class="ps">Club-wide income & expense overview</div></div>
+      <div id="acc-content"></div>
+    </div>
+
+    <!-- ANNOUNCEMENTS -->
+    <div class="page" id="pg-announcements">
+      <div class="ph"><div class="ph-row">
+        <div><div class="pt">Announcements</div><div class="ps">Club news & updates</div></div>
+        <button class="btn btn-gold adm-only" style="display:none" onclick="openM('m-ann')">+ Post</button>
+      </div></div>
+      <div id="ann-list"></div>
+    </div>
+
+    <!-- PROFILE -->
+    <div class="page" id="pg-profile">
+      <div class="ph"><div class="pt">My Profile</div><div class="ps">Membership & tournament details</div></div>
+      <div class="g2 mb20">
+        <div class="card"><div class="card-t">Personal Info</div><div id="prof-info"></div></div>
+        <div class="card"><div class="card-t">Payment History</div><div id="prof-pays"></div></div>
+      </div>
+      <div class="card mb20"><div class="card-t">My Tournaments</div><div id="prof-tours"></div></div>
+      <div class="card"><div class="card-t">Submit Payment Receipt</div><div id="prof-upload"></div></div>
+    </div>
+  </div>
+</div>
+</div>
+
+<div id="toast"></div>
+
+<!-- ══════ MODALS ══════ -->
+<!-- Announcement -->
+<div class="ov" id="m-ann"><div class="modal">
+  <button class="mc" onclick="closeM('m-ann')">✕</button>
+  <div class="modal-t">New Announcement</div>
+  <div class="fg"><label>Title</label><input type="text" id="ann-ti" placeholder="Title"></div>
+  <div class="fg"><label>Message</label><textarea id="ann-bo" rows="4" placeholder="Write your message…"></textarea></div>
+  <div class="fg"><label>Image (optional)</label><input type="file" id="ann-img" accept="image/*"></div>
+  <div id="ann-img-preview" style="margin-bottom:12px"></div>
+  <button class="btn btn-gold btn-full" onclick="saveAnn()">Post Announcement</button>
+</div></div>
+
+<!-- Tournament -->
+<div class="ov" id="m-tour"><div class="modal">
+  <button class="mc" onclick="closeM('m-tour')">✕</button>
+  <div class="modal-t" id="m-tour-title">New Tournament</div>
+  <div class="fg"><label>Name</label><input type="text" id="t-name" placeholder="e.g. Summer Cup 2025"></div>
+  <div class="fg"><label>Tournament Type</label>
+    <select id="t-type" onchange="onTourTypeChange()">
+      <option value="Ongoing">♾ Ongoing (year-round, individual join)</option>
+      <option value="Seasonal">📅 Seasonal (fixed period, team-based)</option>
+    </select>
+  </div>
+  <div class="fg"><label>Sport</label>
+    <select id="t-sport"><option>Football</option><option>Badminton</option><option>Cricket</option><option>Volleyball</option></select>
+  </div>
+  <div class="fg"><label>Start Date</label><input type="date" id="t-start"></div>
+  <div class="fg" id="t-end-wrap" style="display:none"><label>End Date</label><input type="date" id="t-end"></div>
+  <div class="fg"><label>Status</label>
+    <select id="t-status" onchange="onTourStatusChange()">
+      <option>Upcoming</option><option>Ongoing</option><option>Finished</option>
+    </select>
+  </div>
+  <div class="fg"><label>Description</label><textarea id="t-desc" rows="2" placeholder="Details…"></textarea></div>
+  <!-- Shown only when Finished -->
+  <div id="t-winner-wrap" style="display:none">
+    <hr class="divider">
+    <div style="font-size:12px;color:var(--gold);font-weight:600;margin-bottom:12px;text-transform:uppercase;letter-spacing:.5px">🏆 Tournament Results</div>
+    <div class="fg"><label>Winner Team / Player</label><input type="text" id="t-winner" placeholder="Winner name"></div>
+    <div class="fg"><label>Runner Up</label><input type="text" id="t-runner" placeholder="Runner up name"></div>
+    <div class="fg"><label>Man of Tournament</label><input type="text" id="t-mom" placeholder="Player name"></div>
+    <div class="fg"><label>Best Player</label><input type="text" id="t-best" placeholder="Player name"></div>
+  </div>
+  <button class="btn btn-gold btn-full" onclick="saveTour()">Save Tournament</button>
+</div></div>
+
+<!-- Team -->
+<div class="ov" id="m-team"><div class="modal">
+  <button class="mc" onclick="closeM('m-team')">✕</button>
+  <div class="modal-t">Add Team</div>
+  <div class="fg"><label>Team Name</label><input type="text" id="team-n" placeholder="e.g. Red Eagles"></div>
+  <div class="fg"><label>Players (one per line)</label><textarea id="team-p" rows="6" placeholder="Player 1&#10;Player 2&#10;Player 3"></textarea></div>
+  <button class="btn btn-gold btn-full" onclick="saveTeam()">Add Team</button>
+</div></div>
+
+<!-- Fixture -->
+<div class="ov" id="m-fix"><div class="modal">
+  <button class="mc" onclick="closeM('m-fix')">✕</button>
+  <div class="modal-t">Fixture / Match Result</div>
+  <div class="fg"><label>Home Team</label><select id="fx-home"></select></div>
+  <div class="fg"><label>Away Team</label><select id="fx-away"></select></div>
+  <div class="fg"><label>Date & Time</label><input type="datetime-local" id="fx-dt"></div>
+  <div class="fg"><label>Venue</label><input type="text" id="fx-venue" placeholder="Venue"></div>
+  <hr class="divider">
+  <div style="font-size:12px;color:var(--muted2);margin-bottom:12px">Result (leave blank if not played yet)</div>
+  <div class="g2">
+    <div class="fg"><label>Home Score</label><input type="number" id="fx-sh" min="0" placeholder="—"></div>
+    <div class="fg"><label>Away Score</label><input type="number" id="fx-sa" min="0" placeholder="—"></div>
+  </div>
+  <div class="fg"><label>Man of the Match (optional)</label><input type="text" id="fx-mom" placeholder="Player name"></div>
+  <div class="fg"><label>Match Notes (optional)</label><input type="text" id="fx-note" placeholder="e.g. Extra time, penalties…"></div>
+  <button class="btn btn-gold btn-full" onclick="saveFix()">Save</button>
+</div></div>
+
+<!-- Session -->
+<div class="ov" id="m-session"><div class="modal">
+  <button class="mc" onclick="closeM('m-session')">✕</button>
+  <div class="modal-t">New Session</div>
+  <div class="fg"><label>Sport</label>
+    <select id="ss-sport"><option>Football</option><option>Badminton</option><option>Cricket</option><option>Volleyball</option></select>
+  </div>
+  <div class="fg"><label>Date</label><input type="date" id="ss-date"></div>
+  <div class="fg"><label>Notes</label><input type="text" id="ss-notes" placeholder="e.g. Practice match"></div>
+  <input type="hidden" id="ss-tour-id">
+  <button class="btn btn-gold btn-full" onclick="saveSession()">Create Session</button>
+</div></div>
+
+<!-- Join Seasonal -->
+<div class="ov" id="m-join-seasonal"><div class="modal">
+  <button class="mc" onclick="closeM('m-join-seasonal')">✕</button>
+  <div class="modal-t">Join Tournament</div>
+  <div class="fg"><label>Your Role</label>
+    <select id="join-role">
+      <option value="Player">⚽ Player</option>
+      <option value="Coach">🎯 Coach</option>
+      <option value="Team Manager">📋 Team Manager</option>
+      <option value="Referee">🟨 Referee</option>
+      <option value="Volunteer">🙋 Volunteer</option>
+    </select>
+  </div>
+  <button class="btn btn-gold btn-full" onclick="confirmJoinSeasonal()">Join Tournament</button>
+</div></div>
+
+<!-- Payment Review -->
+<div class="ov" id="m-pay-review"><div class="modal">
+  <button class="mc" onclick="closeM('m-pay-review')">✕</button>
+  <div class="modal-t">Payment Review</div>
+  <div id="pay-rev-body"></div>
+  <div class="row" id="pay-rev-btns" style="margin-top:16px"></div>
+</div></div>
+
+<!-- Accounting Entry -->
+<div class="ov" id="m-acc"><div class="modal">
+  <button class="mc" onclick="closeM('m-acc')">✕</button>
+  <div class="modal-t" id="m-acc-title">Add Entry</div>
+  <div class="fg"><label>Type</label>
+    <select id="ac-type"><option value="income">💚 Income / Earning</option><option value="expense">🔴 Expense</option></select>
+  </div>
+  <div class="fg"><label>Description</label><input type="text" id="ac-desc" placeholder="e.g. Sponsorship, Ground hire…"></div>
+  <div class="fg"><label>Category</label>
+    <select id="ac-cat">
+      <optgroup label="Income"><option>Sponsorship</option><option>Entry Fees</option><option>Membership Fees</option><option>Donations</option><option>Ticket Sales</option><option>Other Income</option></optgroup>
+      <optgroup label="Expense"><option>Ground / Venue</option><option>Equipment</option><option>Jerseys / Kit</option><option>Referees</option><option>Refreshments</option><option>Transport</option><option>Prizes / Trophies</option><option>Other Expense</option></optgroup>
+    </select>
+  </div>
+  <div class="fg"><label>Amount (€)</label><input type="number" id="ac-amount" min="0" step="0.01" placeholder="0.00"></div>
+  <div class="fg"><label>Date</label><input type="date" id="ac-date"></div>
+  <div class="fg"><label>Note (optional)</label><input type="text" id="ac-note" placeholder="Any extra details"></div>
+  <input type="hidden" id="ac-scope-type">
+  <input type="hidden" id="ac-scope-id">
+  <button class="btn btn-gold btn-full" onclick="saveAccEntry()">Save Entry</button>
+</div></div>
+
+<!-- Report Modal -->
+<div class="ov" id="m-report"><div class="modal">
+  <button class="mc" onclick="closeM('m-report')">✕</button>
+  <div class="modal-t" id="report-modal-title">Download Report</div>
+  <div id="report-options"></div>
+</div></div>
+
+<!-- Helper: regular session button wires to correct modal -->
+<script>
+window.openRegularSession = function() {
+  document.getElementById('ss-tour-id').value = '';
+  document.getElementById('ss-date').value = '';
+  document.getElementById('ss-notes').value = '';
+  openM('m-session');
+};
+</script>
+
+<!-- Load JS modules in dependency order -->
+<script type="module" src="app-core.js"></script>
+<script type="module" src="app-tournaments.js"></script>
+<script type="module" src="app-attendance.js"></script>
+<script type="module" src="app-payments.js"></script>
+<script type="module" src="app-accounting.js"></script>
+<script type="module" src="app-profile.js"></script>
+<script type="module" src="app-reports.js"></script>
+
+</body>
+</html>
