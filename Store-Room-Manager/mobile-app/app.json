@@ -1,0 +1,35 @@
+{
+  "expo": {
+    "name": "Store Room",
+    "slug": "storeroom",
+    "version": "1.0.0",
+    "orientation": "portrait",
+    "userInterfaceStyle": "light",
+    "ios": {
+      "bundleIdentifier": "com.yourcompany.storeroom",
+      "supportsTablet": true,
+      "infoPlist": {
+        "ITSAppUsesNonExemptEncryption": false
+      }
+    },
+    "android": {
+      "package": "com.yourcompany.storeroom"
+    },
+    "plugins": [
+      [
+        "expo-camera",
+        {
+          "cameraPermission": "Store Room uses the camera to scan item barcodes.",
+          "recordAudioAndroid": false
+        }
+      ],
+      [
+        "expo-image-picker",
+        {
+          "photosPermission": "Store Room lets you choose a profile photo.",
+          "cameraPermission": "Store Room uses the camera to take a profile photo."
+        }
+      ]
+    ]
+  }
+}
